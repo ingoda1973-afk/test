@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Действия локомотивной бригады при наезде</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px 40px;
+            max-width: 750px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            font-size: 1.3em;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .progress {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 18px;
+            color: #222;
+            min-height: 60px;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+            padding: 12px 16px;
+            background: #f4f8fc;
+            border: 2px solid #d0e0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .options li:hover {
+            background: #e2edf7;
+            border-color: #3a7ca5;
+        }
+        .options li.selected {
+            background: #3a7ca5;
+            color: #fff;
+            border-color: #1e3c72;
+        }
+        .options li.selected:hover {
+            background: #2a5f8a;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #fff;
+            background: #1e3c72;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background: #2a5298;
+        }
+        .btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+        .btn-next {
+            background: #2e7d32;
+        }
+        .btn-next:hover {
+            background: #1b5e20;
+        }
+        .btn-restart {
+            background: #c62828;
+        }
+        .btn-restart:hover {
+            background: #b71c1c;
+        }
+        .result {
+            text-align: center;
+            display: none;
+        }
+        .result h2 {
+            color: #1e3c72;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        .grade-badge {
+            display: inline-block;
+            font-size: 3em;
+            font-weight: bold;
+            width: 110px;
+            height: 110px;
+            line-height: 110px;
+            border-radius: 50%;
+            color: #fff;
+            margin: 15px auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .grade-5 { background: #2e7d32; }
+        .grade-4 { background: #1565c0; }
+        .grade-3 { background: #f57f17; }
+        .grade-2 { background: #c62828; }
+        .result .score-line {
+            font-size: 1.2em;
+            color: #333;
+            margin: 10px 0;
+        }
+        .result .score-line strong {
+            font-size: 1.4em;
+        }
+        .criteria {
+            text-align: left;
+            background: #f4f8fc;
+            border: 1px solid #d0e0f0;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-size: 0.92em;
+            color: #444;
+        }
+        .criteria h3 {
+            margin: 0 0 10px 0;
+            color: #1e3c72;
+            font-size: 1em;
+        }
+        .criteria ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .criteria li {
+            margin-bottom: 4px;
+        }
+        .hidden {
+            display: none;
+        }
+        .nav-buttons {
+            margin-top: 10px;
+        }
+        .timer {
+            text-align: center;
+            color: #c62828;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Действия локомотивной бригады при наезде на человека, механизмы, посторонний предмет или столкновении с автотранспортным средством</h1>
+
+    <div id="startScreen">
+        <p style="text-align:center; color:#555; margin-bottom:25px;">
+            Тест содержит 15 вопросов. При переключении на другую вкладку или закрытии страницы тест сбрасывается.<br>
+            Выберите один вариант ответа и нажмите «Далее».
+        </p>
+        <div style="text-align:center;">
+            <button class="btn" onclick="startTest()">Начать тест</button>
+        </div>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+        <div class="timer" id="timerDisplay"></div>
+        <div class="progress" id="progressDisplay"></div>
+        <div class="question-text" id="questionText"></div>
+        <ul class="options" id="optionsList"></ul>
+        <div class="nav-buttons" style="text-align:right;">
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>Далее</button>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="result">
+        <h2>Тест завершён</h2>
+        <div class="grade-badge" id="gradeBadge">—</div>
+        <div class="score-line" id="scoreLine"></div>
+        <div class="criteria">
+            <h3>Критерии оценки:</h3>
+            <ul>
+                <li><strong>«5» (отлично)</strong> — 14–15 правильных ответов (90–100%)</li>
+                <li><strong>«4» (хорошо)</strong> — 12–13 правильных ответов (80–89%)</li>
+                <li><strong>«3» (удовлетворительно)</strong> — 9–11 правильных ответов (60–79%)</li>
+                <li><strong>«2» (неудовлетворительно)</strong> — 8 и менее правильных ответов (менее 60%)</li>
+            </ul>
+        </div>
+        <button class="btn btn-restart" onclick="resetTest()">Пройти заново</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ==================== ВОПРОСЫ ====================
+    const questions = [
+        {
+            q: "Что обязана делать локомотивная бригада, если на железнодорожном пути в пределах видимости находится человек, создающий угрозу травмирования?",
+            options: [
+                "Подавать оповестительный сигнал до того момента, пока человек не покинет опасную зону",
+                "Немедленно применить экстренное торможение",
+                "Продолжать движение без изменения режима"
+            ],
+            correct: 0
+        },
+        {
+            q: "В каком случае локомотивная бригада обязана применить экстренное торможение при обнаружении человека на пути?",
+            options: [
+                "Когда человек находится на расстоянии менее 500 метров",
+                "В случае возникновения угрозы наезда, когда человек не реагирует на подаваемые звуковые сигналы",
+                "Только после устного разрешения ДСП"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что обязана сделать локомотивная бригада при невозможности предотвратить наезд на автотранспортное средство?",
+            options: [
+                "Оставаться в кабине управления до столкновения",
+                "Покинуть кабину управления до столкновения",
+                "Подать звуковой сигнал и не менять положение"
+            ],
+            correct: 1
+        },
+        {
+            q: "В какой последовательности передаётся информация о причинах остановки по радиосвязи после столкновения с автотранспортным средством?",
+            options: [
+                "На КВ диапазоне ДСП (ДНЦ), затем на УКВ диапазоне машинистам поездов и начальнику поезда",
+                "На УКВ диапазоне машинистам поездов, следующим во встречном или попутном направлении, начальнику поезда, затем на КВ диапазоне ДСП (ДНЦ)",
+                "Только ДСП (ДНЦ) на КВ диапазоне"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что разрешается сделать локомотивной бригаде, если поезд вынужденно остановился в зоне отсутствия действия поездной радиостанции?",
+            options: [
+                "Продолжить движение до ближайшей станции без доклада",
+                "Воспользоваться сотовой связью (или любым другим способом) и доложить дежурному по основному депо или командно-инструкторскому составу о координатах и причинах остановки",
+                "Ожидать проходящий поезд для передачи информации"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что должен сделать машинист после осмотра места происшествия при столкновении с автотранспортным средством?",
+            options: [
+                "Немедленно продолжить движение",
+                "Дополнительно сообщить о наличии пострадавших, необходимости вызова реанимационной бригады скорой медицинской помощи, наличии габарита соседнего пути",
+                "Ограничиться первоначальным сообщением о причине остановки"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что обязан сделать машинист после осмотра поезда при столкновении с автотранспортным средством?",
+            options: [
+                "По возможности, при отсутствии риска для собственной безопасности, устранить неисправности, а при невозможности устранения сообщить об этом ДНЦ (ДСП)",
+                "Самостоятельно принять решение о дальнейшем следовании без доклада",
+                "Ожидать прибытия восстановительного поезда независимо от состояния поезда"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что должен запросить машинист при невозможности дальнейшего следования поезда после происшествия?",
+            options: [
+                "Разрешение на движение задним ходом",
+                "Вспомогательный локомотив, пожарный или восстановительный поезд (если в этом есть необходимость)",
+                "Новую локомотивную бригаду"
+            ],
+            correct: 1
+        },
+        {
+            q: "Кому обязан сообщить машинист о причинах остановки при наезде на человека?",
+            options: [
+                "Только начальнику поезда",
+                "По радиосвязи: на УКВ диапазоне машинистам поездов встречного или попутного направления, начальнику поезда, затем на КВ диапазоне ДСП (ДНЦ)",
+                "Только в депо по прибытии"
+            ],
+            correct: 1
+        },
+        {
+            q: "Кого машинист обязан направить на место происшествия при наезде на человека?",
+            options: [
+                "Помощника машиниста",
+                "Начальника поезда",
+                "Никого, осмотр производится лично машинистом"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что обязан сделать помощник машиниста при наезде на человека?",
+            options: [
+                "Оставаться в кабине и наблюдать за обстановкой",
+                "Найти пострадавшего, оценить его состояние, определить необходимость оказания первой помощи и, при отсутствии угрожающих факторов собственной жизни и здоровью, оказать её",
+                "Немедленно приступить к осмотру локомотива"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что обязан сделать помощник машиниста после оказания помощи пострадавшему?",
+            options: [
+                "Доложить машинисту поезда о состоянии пострадавшего и действовать по его указанию",
+                "Самостоятельно вызвать скорую помощь и покинуть место происшествия",
+                "Вернуться в кабину без доклада"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что передаётся по поездной радиосвязи ДСП (ДНЦ), если у пострадавшего отсутствуют признаки жизни или имеются травмы, несовместимые с жизнью?",
+            options: [
+                "Только информация о продолжении движения",
+                "Информация о пострадавшем с целью вызова на место транспортного происшествия оперативных служб",
+                "Информация передаётся только в депо"
+            ],
+            correct: 1
+        },
+        {
+            q: "При каком условии по указанию ДСП (ДНЦ) поезд продолжает дальнейшее движение, если у пострадавшего отсутствуют признаки жизни?",
+            options: [
+                "Если не нарушен габарит поезда",
+                "Если пострадавший находится вне габарита подвижного состава",
+                "Если получено разрешение от полиции"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что обязана сделать локомотивная бригада, если на месте происшествия отсутствуют работники скорой помощи, полиции или других специализированных служб и их прибытие невозможно?",
+            options: [
+                "Оставить пострадавшего на месте и продолжить движение",
+                "После получения регистрируемого указания ДНЦ с соблюдением мер предосторожности перенести пострадавшего в поезд и доставить до станции",
+                "Ожидать прибытия специализированных служб независимо от обстоятельств"
+            ],
+            correct: 1
+        }
+    ];
+
+    // ==================== СОСТОЯНИЕ ====================
+    let currentIndex = 0;
+    let selectedAnswer = -1;
+    let userAnswers = new Array(questions.length).fill(-1);
+    let testActive = false;
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    // ==================== ЭЛЕМЕНТЫ ====================
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const progressDisplay = document.getElementById('progressDisplay');
+    const nextBtn = document.getElementById('nextBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const gradeBadge = document.getElementById('gradeBadge');
+    const scoreLine = document.getElementById('scoreLine');
+
+    // ==================== ФУНКЦИИ ====================
+    function startTest() {
+        currentIndex = 0;
+        selectedAnswer = -1;
+        userAnswers = new Array(questions.length).fill(-1);
+        secondsElapsed = 0;
+        testActive = true;
+        startScreen.classList.add('hidden');
+        resultScreen.style.display = 'none';
+        quizScreen.classList.remove('hidden');
+        startTimer();
+        renderQuestion();
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        secondsElapsed = 0;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(secondsElapsed / 60);
+        const s = secondsElapsed % 60;
+        timerDisplay.textContent = `Время: ${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        questionText.textContent = q.q;
+        progressDisplay.textContent = `Вопрос ${currentIndex + 1} из ${questions.length}`;
+
+        optionsList.innerHTML = '';
+        const letters = ['A', 'B', 'C'];
+        q.options.forEach((opt, i) => {
+            const li = document.createElement('li');
+            li.textContent = `${letters[i]}) ${opt}`;
+            li.dataset.index = i;
+            if (userAnswers[currentIndex] === i) {
+                li.classList.add('selected');
+                selectedAnswer = i;
+            }
+            li.addEventListener('click', () => selectOption(i));
+            optionsList.appendChild(li);
+        });
+
+        if (currentIndex === questions.length - 1) {
+            nextBtn.textContent = 'Завершить тест';
+        } else {
+            nextBtn.textContent = 'Далее';
+        }
+        nextBtn.disabled = (selectedAnswer === -1);
+    }
+
+    function selectOption(index) {
+        if (!testActive) return;
+        selectedAnswer = index;
+        userAnswers[currentIndex] = index;
+        const items = optionsList.querySelectorAll('li');
+        items.forEach((li, i) => {
+            li.classList.toggle('selected', i === index);
+        });
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        if (selectedAnswer === -1) return;
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            selectedAnswer = -1;
+            renderQuestion();
+        } else {
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        testActive = false;
+        if (timerInterval) clearInterval(timerInterval);
+        quizScreen.classList.add('hidden');
+        resultScreen.style.display = 'block';
+
+        let correctCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] === questions[i].correct) correctCount++;
+        }
+
+        const percent = Math.round((correctCount / questions.length) * 100);
+
+        // Определение оценки по критериям
+        let grade, gradeClass;
+        if (correctCount >= 14) {
+            grade = '5'; gradeClass = 'grade-5';
+        } else if (correctCount >= 12) {
+            grade = '4'; gradeClass = 'grade-4';
+        } else if (correctCount >= 9) {
+            grade = '3'; gradeClass = 'grade-3';
+        } else {
+            grade = '2'; gradeClass = 'grade-2';
+        }
+
+        gradeBadge.textContent = grade;
+        gradeBadge.className = 'grade-badge ' + gradeClass;
+
+        const timeStr = `${Math.floor(secondsElapsed/60)}:${(secondsElapsed%60).toString().padStart(2,'0')}`;
+        scoreLine.innerHTML = `Правильных ответов: <strong>${correctCount} из ${questions.length}</strong> (${percent}%)<br>Время: ${timeStr}`;
+    }
+
+    function resetTest() {
+        currentIndex = 0;
+        selectedAnswer = -1;
+        userAnswers = new Array(questions.length).fill(-1);
+        secondsElapsed = 0;
+        testActive = false;
+        if (timerInterval) clearInterval(timerInterval);
+        resultScreen.style.display = 'none';
+        quizScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        try { sessionStorage.clear(); } catch(e) {}
+    }
+
+    // ==================== СБРОС ПРИ ПОТЕРЕ ФОКУСА / УХОДЕ СО СТРАНИЦЫ ====================
+    function resetOnExit() {
+        if (testActive) {
+            testActive = false;
+            if (timerInterval) clearInterval(timerInterval);
+            resetTest();
+        }
+    }
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            resetOnExit();
+        }
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+        if (testActive) {
+            resetOnExit();
+        }
+    });
+
+    window.addEventListener('blur', function() {
+        setTimeout(() => {
+            if (testActive && !document.hasFocus()) {
+                resetOnExit();
+            }
+        }, 100);
+    });
+
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', function() {
+        if (testActive) {
+            resetOnExit();
+        }
+    });
+
+    // ==================== ЭКСПОРТ В ГЛОБАЛЬНУЮ ОБЛАСТЬ ====================
+    window.startTest = startTest;
+    window.nextQuestion = nextQuestion;
+    window.resetTest = resetTest;
+    window.selectOption = selectOption;
+
+})();
+</script>
+
+</body>
+</html>
